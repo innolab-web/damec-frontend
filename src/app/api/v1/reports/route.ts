@@ -32,17 +32,19 @@ export async function POST(req: NextRequest) {
 
     if (hasValidImage && isSupabaseConfigured) {
       try {
-        const fileExt = 'webp';
+        const mimeType = evidenceImage.type?.startsWith('image/') ? evidenceImage.type : 'image/webp';
+        const fileExt = mimeType === 'image/jpeg' ? 'jpg' : mimeType === 'image/png' ? 'png' : 'webp';
         const filePath = `reports/${clientTempId}.${fileExt}`;
 
-        // Convertir File a ArrayBuffer para compatibilidad garantizada en Cloudflare Pages Edge
+        // Convertir File a Uint8Array para compatibilidad garantizada en Cloudflare Pages Edge
         const arrayBuffer = await evidenceImage.arrayBuffer();
+        const fileBytes = new Uint8Array(arrayBuffer);
 
         const { error: uploadError } = await supabase.storage
           .from('reports-media')
-          .upload(filePath, arrayBuffer, {
-            contentType: 'image/webp',
-            upsert: true
+          .upload(filePath, fileBytes, {
+            contentType: mimeType,
+            upsert: false
           });
 
         if (!uploadError) {
@@ -110,7 +112,8 @@ export async function POST(req: NextRequest) {
           message: 'Reporte registrado en base de datos PostGIS y procesado en el clúster.',
           reportId: insertData?.[0]?.id,
           clientTempId,
-          mediaUrl
+          mediaUrl,
+          storageError: storageErrorMsg
         });
 
       } catch (dbErr: any) {

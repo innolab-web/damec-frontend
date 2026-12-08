@@ -74,6 +74,7 @@ export const DamecMap: React.FC<DamecMapProps> = ({
   const createMiniCardHTML = (props: DamecIncidentProperties) => {
     const sevColor = getSeverityColor(props.severity);
     const scorePct = Math.round(props.confidenceScore * 100);
+    const descriptionText = props.description?.trim() || 'Sin descripción adicional registrada.';
 
     return `
       <div style="box-sizing: border-box; width: 260px; max-width: 260px; padding: 2px 2px; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a;">
@@ -92,26 +93,31 @@ export const DamecMap: React.FC<DamecMapProps> = ({
           ${props.title}
         </h4>
 
-        <!-- Descripción resumida -->
-        <p style="font-size: 11px; color: #475569; margin: 0 0 8px 0; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
-          ${props.description}
+        <!-- Descripción / Observación del Reporte Ciudadano -->
+        <p style="font-size: 11px; color: #475569; margin: 0 0 8px 0; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+          ${descriptionText}
         </p>
+
+        ${props.mediaUrl ? `
+          <div style="margin-bottom: 8px; border-radius: 6px; overflow: hidden; border: 1px solid #e2e8f0; background-color: #0f172a;">
+            <img 
+              src="${props.mediaUrl}" 
+              alt="Evidencia del incidente" 
+              style="width: 100%; height: 110px; object-fit: cover; display: block;"
+              onerror="this.parentElement.style.display='none';"
+            />
+          </div>
+        ` : ''}
 
         <!-- Bloque de Ubicación y Confianza contenido -->
         <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-sizing: border-box;">
           <div style="font-size: 10px; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">
-            📍 <strong>${props.district}</strong>, ${props.region}
+            📍 <strong>${props.district || 'Zona Monitoreada'}</strong>, ${props.region || 'Perú'}
           </div>
           <span style="font-size: 9px; font-weight: 700; font-family: ui-monospace, monospace; background-color: #ffffff; color: #1e293b; padding: 2px 5px; border-radius: 4px; border: 1px solid #cbd5e1; white-space: nowrap; flex-shrink: 0;">
             ${scorePct}% Confianza
           </span>
         </div>
-
-        ${props.reportsCount ? `
-          <div style="font-size: 10px; color: #0f766e; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">
-            👥 ${props.reportsCount} reportes agregados
-          </div>
-        ` : ''}
 
         <!-- Botón táctico: Disparador único para abrir el panel de detalles -->
         <button 

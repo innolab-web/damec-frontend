@@ -378,11 +378,25 @@ export const CitizenReportModal: React.FC<CitizenReportModalProps> = ({
             )}
           </div>
 
-          {/* 3. Geolocalización */}
+          {/* 3. Descripción breve */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              3. Descripción / Observación (Opcional)
+            </label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Ej: Caudal desbordado a 50 metros del puente peatonal, paso vehicular cerrado..."
+              rows={2}
+              className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-slate-900"
+            />
+          </div>
+
+          {/* 4. Geolocalización */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                3. Coordenadas GPS
+                4. Coordenadas GPS
               </label>
               <button 
                 type="button" 
@@ -434,20 +448,6 @@ export const CitizenReportModal: React.FC<CitizenReportModalProps> = ({
             {locationError && (
               <p className="text-[11px] text-amber-700 mt-1">{locationError}</p>
             )}
-          </div>
-
-          {/* 4. Descripción breve */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              4. Descripción / Observación (Opcional)
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ej: Caudal desbordado a 50 metros del puente peatonal, paso vehicular cerrado..."
-              rows={2}
-              className="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-slate-900"
-            />
           </div>
 
           {/* Botón de Envío */}

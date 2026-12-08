@@ -109,7 +109,7 @@ export const ClusterDetailDrawer: React.FC<ClusterDetailDrawerProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono font-bold tracking-wider text-slate-300 uppercase">
-                {properties.source}
+                {properties.source === 'CITIZEN_CLUSTER' ? 'REPORTE CIUDADANO' : properties.source}
               </span>
               {properties.codeSinpad && (
                 <span className="text-[10px] bg-blue-900/80 text-blue-300 px-1.5 py-0.5 rounded border border-blue-700 font-mono">
@@ -143,7 +143,7 @@ export const ClusterDetailDrawer: React.FC<ClusterDetailDrawerProps> = ({
             {properties.title}
           </h2>
           <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
-            {properties.description}
+            {properties.description?.trim() || 'Sin descripción adicional registrada.'}
           </p>
         </div>
 
@@ -179,41 +179,6 @@ export const ClusterDetailDrawer: React.FC<ClusterDetailDrawerProps> = ({
             </div>
           </div>
         </div>
-
-        {/* Evidencia Fotográfica Verificada */}
-        {properties.mediaUrl && (
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
-              <Camera className="w-4 h-4 text-blue-600" />
-              Evidencia Fotográfica Verificada
-            </h4>
-            <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 group shadow-xs">
-              <img 
-                src={properties.mediaUrl} 
-                alt="Evidencia fotográfica del incidente" 
-                className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
-              <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-transparent p-3 flex items-center justify-between">
-                <span className="text-[11px] text-slate-200 font-medium flex items-center gap-1">
-                  <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
-                  Foto en terreno (Cloudflare CDN)
-                </span>
-                <a 
-                  href={properties.mediaUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="px-2.5 py-1 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded text-[11px] font-bold text-white flex items-center gap-1 transition-colors"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                  Ver original
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Ubicación Territorial (Distrito / Provincia / Región) */}
         <div>
@@ -263,27 +228,44 @@ export const ClusterDetailDrawer: React.FC<ClusterDetailDrawerProps> = ({
           )}
         </div>
 
-        {/* Métricas de Impacto */}
-        <div>
-          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3 flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
-            Impacto Operativo
+        {/* Evidencia Fotográfica Verificada (en reemplazo de Impacto Operativo) */}
+        <div className="space-y-2">
+          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+            <Camera className="w-4 h-4 text-blue-600" />
+            Evidencia Fotográfica Verificada
           </h4>
-
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            {properties.affectedKm !== undefined && (
-              <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-lg">
-                <p className="text-[11px] text-amber-800 font-semibold">Vía Afectada</p>
-                <p className="text-lg font-bold text-amber-950">{properties.affectedKm} km</p>
+          {properties.mediaUrl ? (
+            <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 group shadow-xs">
+              <img 
+                src={properties.mediaUrl} 
+                alt="Evidencia fotográfica del incidente" 
+                className="w-full h-52 object-cover transition-transform duration-300 group-hover:scale-105"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+              />
+              <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-transparent p-3 flex items-center justify-between">
+                <span className="text-[11px] text-slate-200 font-medium flex items-center gap-1">
+                  <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
+                  Foto en terreno (Cloudflare CDN)
+                </span>
+                <a 
+                  href={properties.mediaUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded text-[11px] font-bold text-white flex items-center gap-1 transition-colors"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Ver original
+                </a>
               </div>
-            )}
-            {properties.reportsCount !== undefined && (
-              <div className="p-3 bg-blue-50 border border-blue-200/80 rounded-lg">
-                <p className="text-[11px] text-blue-800 font-semibold">Reportes Agregados</p>
-                <p className="text-lg font-bold text-blue-950">{properties.reportsCount} reportes</p>
-              </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-center text-xs text-slate-500 flex flex-col items-center gap-1.5">
+              <ImageIcon className="w-5 h-5 text-slate-400" />
+              <span>Sin evidencia fotográfica adjunta en este reporte.</span>
+            </div>
+          )}
         </div>
 
         {/* Trazabilidad Temporal */}
