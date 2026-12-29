@@ -11,7 +11,6 @@ import {
   Waves, 
   CloudRain, 
   AlertOctagon, 
-  ShieldCheck, 
   Users, 
   MapPin, 
   Activity,
@@ -53,8 +52,7 @@ export default function Home() {
     searchQuery: '',
     severity: 'ALL',
     category: 'ALL',
-    source: 'ALL',
-    minConfidence: 0
+    source: 'ALL'
   });
 
   const fetchLayers = useCallback(async () => {
@@ -114,12 +112,7 @@ export default function Home() {
         return false;
       }
 
-      // 4. Filtro por confianza mínima
-      if (p.confidenceScore < filters.minConfidence) {
-        return false;
-      }
-
-      // 5. Búsqueda por texto (distrito, región, título, descripción)
+      // 4. Búsqueda por texto (distrito, región, título, descripción)
       if (filters.searchQuery.trim() !== '') {
         const q = filters.searchQuery.toLowerCase();
         const textToMatch = `${p.title} ${p.district} ${p.region} ${p.province} ${p.category} ${p.description}`.toLowerCase();
@@ -187,15 +180,11 @@ export default function Home() {
   const stats = useMemo(() => {
     const totalKm = filteredFeatures.reduce((acc, f) => acc + (f.properties.affectedKm || 0), 0);
     const uniqueDistricts = new Set(filteredFeatures.map((f) => f.properties.ubigeo || f.properties.district)).size;
-    const avgConfidence = filteredFeatures.length > 0
-      ? Math.round((filteredFeatures.reduce((acc, f) => acc + f.properties.confidenceScore, 0) / filteredFeatures.length) * 100)
-      : 0;
 
     return {
       activeCount: filteredFeatures.length,
       districtsCount: uniqueDistricts,
-      affectedKm: Number(totalKm.toFixed(1)),
-      avgConfidence
+      affectedKm: Number(totalKm.toFixed(1))
     };
   }, [filteredFeatures]);
 
@@ -273,7 +262,7 @@ export default function Home() {
       </div>
 
       {/* Barra de Estadísticas Sintéticas / KPIs */}
-      <section className="bg-white border-b border-slate-200 px-3 sm:px-6 py-2 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 flex-shrink-0 text-sm shadow-xs">
+      <section className="bg-white border-b border-slate-200 px-3 sm:px-6 py-2 grid grid-cols-3 gap-2 sm:gap-4 flex-shrink-0 text-sm shadow-xs">
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="p-1.5 sm:p-2 rounded bg-red-50 text-red-700 flex-shrink-0"><AlertTriangle className="w-3.5 sm:w-4 h-3.5 sm:h-4" /></div>
           <div>
@@ -293,13 +282,6 @@ export default function Home() {
           <div>
             <p className="text-[11px] sm:text-xs text-slate-500 font-medium">Vías Afectadas</p>
             <p className="text-sm sm:text-base font-bold text-slate-900">{stats.affectedKm} km</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="p-1.5 sm:p-2 rounded bg-emerald-50 text-emerald-700 flex-shrink-0"><ShieldCheck className="w-3.5 sm:w-4 h-3.5 sm:h-4" /></div>
-          <div>
-            <p className="text-[11px] sm:text-xs text-slate-500 font-medium">Confianza Promedio</p>
-            <p className="text-sm sm:text-base font-bold text-slate-900">{stats.avgConfidence}%</p>
           </div>
         </div>
       </section>

@@ -49,6 +49,57 @@ const OSM_STYLE: maplibregl.StyleSpecification = {
 // Estilo Táctico Carto Positron
 const CARTO_STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
 
+// Trazos SVG exactos de lucide-react (viewBox 0 0 24 24) para renderizar dentro de los círculos del mapa
+const CATEGORY_ICON_PATHS: Record<string, string[]> = {
+  HUAYCO: [
+    'm8 3 4 8 5-5 5 15H2L8 3z'
+  ],
+  INUNDACION: [
+    'M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z',
+    'M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97'
+  ],
+  CORTE_VIA: [
+    'M12 16h.01',
+    'M12 8v4',
+    'M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z'
+  ],
+  DESBORDE: [
+    'M2 12q2.5 2 5 0t5 0 5 0 5 0',
+    'M2 19q2.5 2 5 0t5 0 5 0 5 0',
+    'M2 5q2.5 2 5 0t5 0 5 0 5 0'
+  ],
+  LLUVIA_INTENSA: [
+    'M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242',
+    'M16 14v6',
+    'M8 14v6',
+    'M12 16v6'
+  ]
+};
+
+const registerCategoryIcons = (map: MapLibreMap) => {
+  const size = 36; // 18x18 CSS px @ 2x pixelRatio
+
+  Object.entries(CATEGORY_ICON_PATHS).forEach(([category, paths]) => {
+    const iconId = `icon-${category}`;
+    if (map.hasImage(iconId)) return;
+
+    const pathTags = paths.map((d) => `<path d="${d}" />`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${pathTags}</svg>`;
+    const img = new Image(size, size);
+    img.onload = () => {
+      if (map.hasImage(iconId)) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, size, size);
+      map.addImage(iconId, ctx.getImageData(0, 0, size, size), { pixelRatio: 2 });
+    };
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  });
+};
+
 export const DamecMap: React.FC<DamecMapProps> = ({
   data,
   selectedIncidentId,
@@ -166,6 +217,7 @@ export const DamecMap: React.FC<DamecMapProps> = ({
   };
 
   const initLayers = (map: MapLibreMap) => {
+    registerCategoryIcons(map);
     if (map.getSource('damec-incidents')) return;
 
     // 1. Fuente GeoJSON con clustering
@@ -219,7 +271,7 @@ export const DamecMap: React.FC<DamecMapProps> = ({
       }
     });
 
-    // 4. Puntos individuales con halo y codificación de severidad
+    // 4. Puntos individuales con halo, codificación de severidad e icono de categoría
     map.addLayer({
       id: 'unclustered-point-halo',
       type: 'circle',
@@ -234,7 +286,7 @@ export const DamecMap: React.FC<DamecMapProps> = ({
           'moderate', 'rgba(180, 83, 9, 0.25)',
           'rgba(4, 120, 87, 0.25)'
         ],
-        'circle-radius': 14
+        'circle-radius': 20
       }
     });
 
@@ -252,9 +304,30 @@ export const DamecMap: React.FC<DamecMapProps> = ({
           'moderate', '#B45309',
           '#047857'
         ],
-        'circle-radius': 8,
+        'circle-radius': 14,
         'circle-stroke-width': 2,
         'circle-stroke-color': '#FFFFFF'
+      }
+    });
+
+    map.addLayer({
+      id: 'unclustered-point-icon',
+      type: 'symbol',
+      source: 'damec-incidents',
+      filter: ['!', ['has', 'point_count']],
+      layout: {
+        'icon-image': [
+          'match',
+          ['get', 'category'],
+          'HUAYCO', 'icon-HUAYCO',
+          'INUNDACION', 'icon-INUNDACION',
+          'CORTE_VIA', 'icon-CORTE_VIA',
+          'DESBORDE', 'icon-DESBORDE',
+          'icon-LLUVIA_INTENSA'
+        ],
+        'icon-size': 1,
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true
       }
     });
 

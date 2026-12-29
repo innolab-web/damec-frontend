@@ -15,7 +15,6 @@ export interface FilterState {
   severity: DamecSeverity | 'ALL';
   category: DamecIncidentCategory | 'ALL';
   source: DamecSourceType | 'ALL';
-  minConfidence: number;
 }
 
 interface SpatialFilterBarProps {
@@ -35,16 +34,14 @@ export const SpatialFilterBar: React.FC<SpatialFilterBarProps> = ({
     filters.searchQuery !== '' || 
     filters.severity !== 'ALL' || 
     filters.category !== 'ALL' || 
-    filters.source !== 'ALL' || 
-    filters.minConfidence > 0;
+    filters.source !== 'ALL';
 
   const handleReset = () => {
     onChange({
       searchQuery: '',
       severity: 'ALL',
       category: 'ALL',
-      source: 'ALL',
-      minConfidence: 0
+      source: 'ALL'
     });
   };
 
@@ -72,7 +69,7 @@ export const SpatialFilterBar: React.FC<SpatialFilterBarProps> = ({
           )}
         </div>
 
-        {/* Controles de Fuente y Confianza */}
+        {/* Controles de Fuente */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 text-xs">
           {/* Selector de Fuente */}
           <select
@@ -84,17 +81,6 @@ export const SpatialFilterBar: React.FC<SpatialFilterBarProps> = ({
             <option value="OFFICIAL_SINPAD">Oficial SINPAD</option>
             <option value="OFFICIAL_SENAMHI">Oficial SENAMHI</option>
             <option value="CITIZEN_CLUSTER">Comunitarios Validados</option>
-          </select>
-
-          {/* Selector de Confianza Mínima */}
-          <select
-            value={filters.minConfidence}
-            onChange={(e) => onChange({ ...filters, minConfidence: parseFloat(e.target.value) })}
-            className="bg-slate-50 border border-slate-200 text-slate-700 py-1.5 px-2.5 rounded-md text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-          >
-            <option value="0">Toda Confianza (≥ 0%)</option>
-            <option value="0.5">Confianza Moderada (≥ 50%)</option>
-            <option value="0.8">Alta Certeza (≥ 80%)</option>
           </select>
 
           {/* Botón de Limpiar Filtros */}
